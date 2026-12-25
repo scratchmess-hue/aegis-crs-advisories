@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin:0; padding:32px; background:#0d1117; color:#e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:24px; max-width:1100px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:24px; color:#58a6ff; }
+  .sub { color:#8b949e; margin-bottom:20px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat { background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:12px 14px; }
+  .stat .k { color:#8b949e; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; }
+  .stat .v { color:#f0f6fc; font-size:17px; font-weight:700; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #21262d; vertical-align:top; }
+  th { color:#8b949e; font-weight:600; background:#0d1117; }
+  .pass { background:#238636; color:#fff; padding:2px 8px; border-radius:12px; font-weight:700; font-size:11px; }
+  .fail { background:#da3633; color:#fff; padding:2px 8px; border-radius:12px; font-weight:700; font-size:11px; }
+  pre { background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:14px; overflow:hidden; font-size:12.5px; color:#c9d1d9; margin:0; }
+  code { color:#79c0ff; font-size:12px; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; }
+  .pill { background:#1f6feb; color:#fff; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hdr">
+    <div>
+      <h1>aegis-crs — 5-Gate Verification Proof</h1>
+      <div class="sub">Android 15 aarch64 · clang-21 LibFuzzer + ASan/UBSan · llvm-symbolizer · target: <code>qa_tlv_parser@cf31293d03</code></div>
+    </div>
+    <div class="pill">5 / 5 GATES PASS</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><div class="k">Crash Type</div><div class="v">stack-buffer-overflow (CWE-121)</div></div>
+    <div class="stat"><div class="k">Symbolized Location</div><div class="v">tlv.c:20</div></div>
+    <div class="stat"><div class="k">Reproducer SHA-256</div><div class="v">ace1af71832c070f…</div></div>
+    <div class="stat"><div class="k">Patch Footprint</div><div class="v">+1 / -1 (1 file)</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Gate</th><th>Verification Check</th><th>Status</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td>Gate 1</td><td>Deterministic Crash Reproduction (Unpatched)</td><td><span class="pass">PASS</span></td><td><code>exit=1, sanitizer_report=True, poc_sha256=ace1af71832c070f</code></td></tr>
+<tr><td>Gate 2</td><td>Patch Clean Application</td><td><span class="pass">PASS</span></td><td><code>git apply --check exited 0</code></td></tr>
+<tr><td>Gate 3</td><td>Crash Elimination (Patched)</td><td><span class="pass">PASS</span></td><td><code>exit=0, sanitizer_warnings=False</code></td></tr>
+<tr><td>Gate 4</td><td>Regression Safety</td><td><span class="pass">PASS</span></td><td><code>native_tests=PASS (cc -Wall -Wextra -O1 -g -I. tlv.c test_tlv.c -o test_tlv | qa_tlv_parser unit tests passed.); smoke_fuzz_15s=PASS (cov=8, ft=9, exec/s=615391)</code></td></tr>
+<tr><td>Gate 5</td><td>Minimality &amp; Hygiene</td><td><span class="pass">PASS</span></td><td><code>Touched 1 file(s), +1/-1 lines; no suppressions or test deletions.</code></td></tr>
+</tbody>
+  </table>
+  <div class="sub" style="margin-bottom:8px;">Verified Minimal Unified Diff (<code>advisories/qa_tlv_parser_e89a7fcf0c5b/patch.diff</code>)</div>
+  <pre>--- a/tlv.c
++++ b/tlv.c
+@@ -10,7 +10,7 @@ int parse_tlv_record(const uint8_t *buf, size_t buf_len, qa_tlv_record_t *out) {
+     uint8_t tag = buf[0];
+     uint8_t len = buf[1];
+ 
+-    if (buf_len &lt; (size_t)len + 2) {
++    if (len &gt; QA_TLV_MAX_VALUE || buf_len &lt; (size_t)len + 2) {
+         return -1;
+     }</pre>
+</div>
+</body>
+</html>

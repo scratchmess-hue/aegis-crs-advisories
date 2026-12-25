@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aegis-crs",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "AEGIS/stack-buffer-overflow",
+              "shortDescription": {
+                "text": "AddressSanitizer: stack-buffer-overflow"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-121"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AEGIS/stack-buffer-overflow",
+          "level": "error",
+          "message": {
+            "text": "stack-buffer-overflow (CWE-121) reproduced on qa_tlv_parser@cf31293d03 (local reproducer SHA-256: ace1af71832c070f3b900ab6f0d8b6faf35fbe0f4814e39d0cacdc64856ea451). All 5 verification gates passed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tlv.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

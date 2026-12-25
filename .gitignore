@@ -1,0 +1,12 @@
+workspaces/
+corpus/
+build/
+*.o
+*.a
+*.so
+*.bin
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
